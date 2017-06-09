@@ -1,8 +1,8 @@
-1. 环境的准备  
-   1.1. Ubuntu 14.04  
-   1.2. [qemu代码下载](https://sourceforge.net/projects/kvm/files/latest/download?source=files)  
-   1.3. [linux 代码下载](https://www.kernel.org/pub/linux/kernel/v3.x/linux-3.4.1.tar.gz)  
-   1.4. [busybox代码下载](http://busybox.net/downloads/busybox-1.22.1.tar.bz2)  
+# 1. 环境的准备  
+   ### 1.1. Ubuntu 14.04  
+   ### 1.2. [qemu代码下载](https://sourceforge.net/projects/kvm/files/latest/download?source=files)  
+   ### 1.3. [linux 代码下载](https://www.kernel.org/pub/linux/kernel/v3.x/linux-3.4.1.tar.gz)  
+   ### 1.4. [busybox代码下载](http://busybox.net/downloads/busybox-1.22.1.tar.bz2)  
 
-2.安装工具和编译kernel  
-   2.1 
+# 2.安装工具和编译kernel  
+   ### 2.1 参考[KVM安装与启动过程说明](http://royluo.org/2014/06/15/kvm-install-1/)编译和安装qemu. 在Ubuntu 14.04上需要合入[patch](http://git.qemu.org/?p=qemu.git;a=commit;h=8bacde8d86a09699207d85d4bab06162aed18dc4)才能编译通过.  
