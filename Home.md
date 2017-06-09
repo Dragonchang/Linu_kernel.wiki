@@ -63,4 +63,5 @@ make bzImage
 
     ### 4.3 运行抓取log  
         通过 dmesg >log.text命令抓取kernel log,通过vi 工具查看log进行分析,如图:  
-    https://github.com/Dragonchang/Linu_kernel/blob/master/wiki_file/2017-06-09%2011:14:45%20%E7%9A%84%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE.png
+[My Unicorn](https://github.com/Dragonchang/Linu_kernel/blob/master/wiki_file/2017-06-09%2011:14:45%20%E7%9A%84%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE.png)
+    
