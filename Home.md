@@ -7,3 +7,15 @@
 # 2.安装工具和编译kernel  
    ### 2.1 参考[KVM安装与启动过程说明](http://royluo.org/2014/06/15/kvm-install-1/)编译和安装qemu. 在Ubuntu 14.04上需要合入[patch](http://git.qemu.org/?p=qemu.git;a=commit;h=8bacde8d86a09699207d85d4bab06162aed18dc4)才能编译通过.  
    ### 2.2参考[KVM安装与启动过程说明-Kernel源码编译方式](http://royluo.org/2014/06/16/kvm-install-2/)编译kernel代码和busybox的代码.
+   ### 2.3 busybox构建initramfs脚本  
+
+    ```python
+    #!/bin/sh
+    #将proc文件系统挂载到/proc目录，因为很多应用程序会使用到/proc中的信息，不挂载会导致各种异常
+    mount -t proc none /proc
+    #将sys文件系统挂载到/sys目录，因为很多应用程序会使用到/sys中的信息，不挂载会导致各种异常
+    mount -t sysfs none /sys
+    #mdev是busybox自带的一个udev，用于系统启动和热插拔或动态加载驱动程序时，自动产生设备节点，这句话如果不加上则需要手动mknod来挂载设备节点
+    /sbin/mdev -s
+    ```
+# 3.运行
