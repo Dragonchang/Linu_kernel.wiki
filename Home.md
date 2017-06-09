@@ -35,3 +35,27 @@ gzip -c rootfs.img > rootfs.img.gz
 ```
     通过busybox中的cpio 工具生成rootfs.img.gz  
 # 3.运行
+   /build-run/run.sh
+```python
+#!/bin/sh
+#定义变量
+LINUX=$(find linux* -maxdepth 0)
+BUSYBOX=/usr/local/kvm/bin/qemu-system-x86_64
+#启动qemu
+/usr/local/kvm/bin/qemu-system-x86_64   -kernel linux-3.4.1/arch/x86_64/boot/bzImage -initrd rootfs.img.gz -append "root=/dev/ram rdinit=sbin/init noapic"
+```
+# 4.debug  
+    ### 4.1 在kernel代码中添加debug信息,比如:  
+```python
+asmlinkage void __init start_kernel(void)
+{
+	dump_stack();
+	printk(KERN_EMERG "**********************zfl-start_kernel begin******************\n");
+}
+```
+    ### 4.2 make bzImage编译打包kernel  
+```python
+make bzImage
+```
+    ### 4.3 运行抓取log  
+        通过 dmesg >log.text命令抓取kernel log,通过vi 工具查看log进行分析,如图:  
