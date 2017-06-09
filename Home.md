@@ -6,3 +6,4 @@
 
 # 2.安装工具和编译kernel  
    ### 2.1 参考[KVM安装与启动过程说明](http://royluo.org/2014/06/15/kvm-install-1/)编译和安装qemu. 在Ubuntu 14.04上需要合入[patch](http://git.qemu.org/?p=qemu.git;a=commit;h=8bacde8d86a09699207d85d4bab06162aed18dc4)才能编译通过.  
+   ### 2.2参考[KVM安装与启动过程说明-Kernel源码编译方式](http://royluo.org/2014/06/16/kvm-install-2/)编译kernel代码和busybox的代码.
