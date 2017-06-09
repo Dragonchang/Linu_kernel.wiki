@@ -3,4 +3,6 @@
    1.2. [qemu代码下载](https://sourceforge.net/projects/kvm/files/latest/download?source=files)  
    1.3. [linux 代码下载](https://www.kernel.org/pub/linux/kernel/v3.x/linux-3.4.1.tar.gz)  
    1.4. [busybox代码下载](http://busybox.net/downloads/busybox-1.22.1.tar.bz2)  
-2.
+
+2.安装工具和编译kernel  
+   2.1 
