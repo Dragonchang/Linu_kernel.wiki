@@ -1,1 +1,2 @@
-dd
+# 1.mmap/unmap 进程虚拟地址的分配和释放   
+![](https://github.com/Dragonchang/Linu_kernel/blob/master/wiki_file/vm_area.png)
