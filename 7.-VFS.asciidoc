@@ -1,0 +1,332 @@
+struct mount {
+	struct list_head mnt_hash;
+	struct mount *mnt_parent;
+	struct dentry *mnt_mountpoint;
+	struct vfsmount mnt;
+	struct list_head mnt_mounts;	/* list of children, anchored here */
+	struct list_head mnt_child;	/* and going through their mnt_child */
+	struct list_head mnt_instance;	/* mount instance on sb->s_mounts */
+	const char *mnt_devname;	/* Name of device e.g. /dev/dsk/hda1 */
+	struct list_head mnt_list;
+	struct list_head mnt_expire;	/* link in fs-specific expiry list */
+	struct list_head mnt_share;	/* circular list of shared mounts */
+	struct list_head mnt_slave_list;/* list of slave mounts */
+	struct list_head mnt_slave;	/* slave list entry */
+	struct mount *mnt_master;	/* slave is on master->mnt_slave_list */
+	struct mnt_namespace *mnt_ns;	/* containing namespace */
+	int mnt_id;			/* mount identifier */
+	int mnt_group_id;		/* peer group identifier */
+	int mnt_expiry_mark;		/* true if marked for expiry */
+	int mnt_pinned;
+	int mnt_ghosts;
+};
+
+struct vfsmount {
+	struct dentry *mnt_root;	/* root of the mounted tree */
+	struct super_block *mnt_sb;	/* pointer to superblock */
+	int mnt_flags;
+};
+
+struct file_system_type {
+	const char *name;
+	int fs_flags;
+	struct dentry *(*mount) (struct file_system_type *, int,
+		       const char *, void *);
+	void (*kill_sb) (struct super_block *);
+	struct module *owner;
+	struct file_system_type * next;
+	struct hlist_head fs_supers;
+};
+
+
+
+
+
+struct super_block {
+	struct file_system_type	*s_type;
+const struct super_operations	*s_op;
+struct dentry		*s_root;
+struct list_head	s_inodes;	/* all inodes */
+}
+
+struct dentry {
+	struct inode *d_inode;		/* Where the name belongs to - NULL is
+					 * negative */
+}
+
+struct inode {
+	const struct inode_operations	*i_op;
+	struct super_block	*i_sb;
+const struct file_operations	*i_fop;
+}
+cat /proc/filesystems
+df -h
+static struct file_system_type sysfs_fs_type = {
+	.name		= "sysfs",
+	.mount		= sysfs_mount,
+	.kill_sb	= sysfs_kill_sb,
+};
+
+static struct file_system_type rootfs_fs_type = {
+	.name		= "rootfs",
+	.mount		= rootfs_mount,
+	.kill_sb	= kill_litter_super,
+};
+
+static struct file_system_type ramfs_fs_type = {
+	.name		= "ramfs",
+	.mount		= ramfs_mount,
+	.kill_sb	= ramfs_kill_sb,
+};
+
+static struct file_system_type bd_type = {
+	.name		= "bdev",
+	.mount		= bd_mount,
+	.kill_sb	= kill_anon_super,
+};
+
+
+vfs_caches_init
+----dcache_init
+----inode_init
+----files_init
+----mnt_init()
+sysfs_init() :“sysfs” file_system_type register/mount
+register_filesystem
+          vfs_kern_mount
+init_rootfs() :"rootfs" file_system_type register
+          register_filesystem
+init_mount_tree(): "rootfs" file_system_type mount
+    vfs_kern_mount
+----bdev_cache_init()
+----chrdev_init()
+
+vfs_kern_mount详解：
+---mount *alloc_vfsmnt(const char *name)
+  创建 ”rootfs” 为name的mount 和vfsmount mnt对象
+---struct dentry *mount_fs(file_system_type *type, int flags, const char *name, void )
+----rootfs_mount
+    ----mount_nodev
+     -----sget
+        ------alloc_super
+        ------set_anon_super
+        ------list_add_tail(&s->s_list, &super_blocks);
+        ------hlist_add_head(&s->s_instances, &type->fs_supers);
+
+     -----ramfs_fill_super
+        -----sb->s_op		= &ramfs_ops;
+        -----ramfs_get_inode
+           ------new_inode创建root目录的inode
+           ------inode->i_op = &ramfs_dir_inode_operations;
+           ------inode->i_fop = &simple_dir_operations;
+        -----d_make_root 
+           ------__d_alloc ：dentry->d_sb = sb;
+           ------d_instantiate ：dentry->d_inode = inode;
+    ----mnt->mnt.mnt_root = root;
+	----mnt->mnt.mnt_sb = root->d_sb;
+	----mnt->mnt_mountpoint = mnt->mnt.mnt_root;
+	----mnt->mnt_parent = mnt;
+
+
+
+
+module_init(init_ramfs_fs)
+rootfs_initcall(populate_rootfs)
+
+#define module_init(x)	__initcall(x);
+#define __initcall(fn) __define_initcall("1", fn)
+#define __define_initcall(level,fn) \
+	static initcall_t __initcall_##fn __used \
+	__attribute__((__section__(".initcall" level ".init"))) = fn
+
+#define rootfs_initcall(fn)		__define_initcall("rootfs",fn,rootfs)
+#define __define_initcall(level,fn,id) \
+	static initcall_t __initcall_##fn##id __used \
+	__attribute__((__section__(".initcall" level ".init"))) = fn
+
+kernel_init--->do_basic_setup--->do_initcalls
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SYSCALL_DEFINE2(mkdir, const char __user *, pathname, umode_t, mode)
+{
+	return sys_mkdirat(AT_FDCWD, pathname, mode);
+}
+
+SYSCALL_DEFINE3(mkdirat, int, dfd, const char __user *, pathname, umode_t, mode)
+{
+	struct dentry *dentry;
+	struct path path;
+	int error;
+
+	dentry = user_path_create(dfd, pathname, &path, 1);
+	if (IS_ERR(dentry))
+		return PTR_ERR(dentry);
+
+	if (!IS_POSIXACL(path.dentry->d_inode))
+		mode &= ~current_umask();
+	error = mnt_want_write(path.mnt);
+	if (error)
+		goto out_dput;
+	error = security_path_mkdir(&path, dentry, mode);
+	if (error)
+		goto out_drop_write;
+	error = vfs_mkdir(path.dentry->d_inode, dentry, mode);
+out_drop_write:
+	mnt_drop_write(path.mnt);
+out_dput:
+	dput(dentry);
+	mutex_unlock(&path.dentry->d_inode->i_mutex);
+	path_put(&path);
+	return error;
+}
+
+
+
+
+
+
+
+
+
+
+
+SYSCALL_DEFINE5(mount, char __user *, dev_name, char __user *, dir_name,
+		char __user *, type, unsigned long, flags, void __user *, data)
+{
+	int ret;
+	char *kernel_type;
+	char *kernel_dir;
+	char *kernel_dev;
+	unsigned long data_page;
+
+	ret = copy_mount_string(type, &kernel_type);
+	if (ret < 0)
+		goto out_type;
+
+	kernel_dir = getname(dir_name);
+	if (IS_ERR(kernel_dir)) {
+		ret = PTR_ERR(kernel_dir);
+		goto out_dir;
+	}
+
+	ret = copy_mount_string(dev_name, &kernel_dev);
+	if (ret < 0)
+		goto out_dev;
+
+	ret = copy_mount_options(data, &data_page);
+	if (ret < 0)
+		goto out_data;
+
+	ret = do_mount(kernel_dev, kernel_dir, kernel_type, flags,
+		(void *) data_page);
+
+	free_page(data_page);
+out_data:
+	kfree(kernel_dev);
+out_dev:
+	putname(kernel_dir);
+out_dir:
+	kfree(kernel_type);
+out_type:
+	return ret;
+}
+
+
+
+
+struct nameidata {
+	struct path	path;
+	struct qstr	last;
+	struct path	root;
+	struct inode	*inode; /* path.dentry.d_inode */
+	unsigned int	flags;
+	unsigned	seq;
+	int		last_type;
+	unsigned	depth;
+	char *saved_names[MAX_NESTED_LINKS + 1];
+
+	/* Intent data */
+	union {
+		struct open_intent open;
+	} intent;
+};
+struct task_struct {
+/* filesystem information */
+	struct fs_struct *fs;
+/* open file information */
+	struct files_struct *files;
+}
+struct fs_struct {
+	int users;
+	spinlock_t lock;
+	seqcount_t seq;
+	int umask;
+	int in_exec;
+	struct path root, pwd;
+};
+
+struct files_struct {
+	atomic_t count;
+	struct fdtable __rcu *fdt;
+	struct fdtable fdtab;
+	spinlock_t file_lock ____cacheline_aligned_in_smp;
+	int next_fd;
+	unsigned long close_on_exec_init[1];
+	unsigned long open_fds_init[1];
+	struct file __rcu * fd_array[NR_OPEN_DEFAULT];
+};
+
+
+
+struct fdtable {
+	unsigned int max_fds;
+	struct file __rcu **fd;      /* current fd array */
+	unsigned long *close_on_exec;
+	unsigned long *open_fds;
+	struct rcu_head rcu;
+	struct fdtable *next;
+};
+
+struct file {
+	struct path		f_path;
+#define f_dentry	f_path.dentry
+#define f_vfsmnt	f_path.mnt
+	const struct file_operations	*f_op;
+}
+
+struct path {
+	struct vfsmount *mnt;
+	struct dentry *dentry;
+};
+
+user_path_create(dfd, pathname, &path, 1)
+----dentry *kern_path_create
+  ----
